@@ -1,57 +1,45 @@
 # Expense Tracker
 
-A React Native app for tracking personal expenses, with live sync across devices, offline support, spending charts and budget alerts.
+An app to keep track of what I spend, see where it goes each month, and get a warning before I blow the budget.
 
-**History:** I built the original version as a native Kotlin Android app in January 2026. This repository is its rebuild in React Native, started in December 2026. The original APK is in [`original/`](original/).
+I first made this in January 2026 as an Android app in Kotlin. It worked, but it only ran on Android and had no login, so everyone using it shared one list. In December 2026 I started rebuilding it in React Native to fix that. The old APK is still in [`original/`](original/) if you want to compare.
 
-## Features
+## What it does
 
-- Email and password login, with password reset
-- Add, edit and delete expenses, and long-press to delete several at once
-- Changes appear live on every device you are logged in on
-- Works offline: changes are saved on the device and sync when the connection returns
-- Monthly spending chart with a breakdown by category
-- Monthly budget, with an alert at 80% and at 100%
+- Log in with email and password, so your expenses are yours
+- Add, edit and delete expenses (long-press to pick a few and delete them together)
+- Works without internet. Anything you add offline syncs once you're back online
+- Stays in sync if you're logged in on more than one device
+- Shows the last six months as a chart. Tap a month to see what you spent on
+- Set a monthly budget and get an alert at 80% and again at 100%
 
-## Tech stack
+## Built with
 
-React Native, Expo (Expo Router), TypeScript, Firebase Authentication, Cloud Firestore, Expo Notifications.
+React Native, Expo, TypeScript, Firebase Authentication and Cloud Firestore.
 
-## Architecture
+I went with Firebase because there's no server to host, and it handles offline storage and syncing on the phone. The phone app uses the native Firebase SDK and the browser version uses the web one. `src/firebase` hides that difference, so all the screens are shared.
 
-```
-src/app/         Screens (Expo Router: each file is a screen)
-src/components/  Shared interface pieces
-src/lib/         Expense logic, login state, live data and budget alerts
-src/firebase/    index.ts for phones, index.web.ts for browsers
-firestore.rules  Who can read and write what
-tests/           Unit tests and security rule tests
-```
+## Keeping data private
 
-Phones use the native Firebase SDK and browsers use the web SDK. Both files export the same functions, so every screen is shared.
+With no server in between, the app talks straight to the database, so the rules in [`firestore.rules`](firestore.rules) are what keep people out:
 
-There is no server to run. The app talks to Firestore directly, and the security rules decide what each request may do.
+- You can only read or change your own expenses. Everything else is blocked.
+- Bad data is rejected by the database too, not just by the form. Negative amounts, made-up categories and extra fields don't get in.
+- [`tests/rules.test.ts`](tests/rules.test.ts) tries to break in as another user, as someone logged out, and with junk data.
 
-## Security
+A few smaller things: passwords are handled by Firebase and never stored by the app, Android backups are turned off, and budget alerts don't show amounts because they can pop up on a locked screen.
 
-- **Private by user:** data lives under `users/{uid}`, and the rules only let that signed-in user read or change it.
-- **Denied by default:** any path the rules do not mention is blocked.
-- **Validated writes:** the database rejects wrong types, unknown fields, unknown categories and out-of-range amounts, even if someone skips the app.
-- **Tested:** `tests/rules.test.ts` attacks the rules as another user, as a logged-out visitor and with invalid data.
-- **Passwords** are handled by Firebase Authentication and never stored by the app. Login and reset messages do not reveal whether an email has an account.
-- **On the device:** Android backups are off, unused permissions are removed, and notifications never show amounts, because they can appear on a locked screen.
-- **No secrets in the code.** The Firebase config identifies the project and is not a password, but this app's config is kept out of git too.
+## Trying it out
 
-## Run it locally
-
-Needs Node.js and Java (for the Firebase emulators). No Firebase account is needed.
+You'll need Node.js and Java. You don't need a Firebase account, since it runs against a local emulator.
 
 ```sh
 npm install
-cp .env.example .env.development.local   # use the emulator values below
-npm run emulators                        # in one terminal
-npm run web                              # in another
+npm run emulators   # leave this running
+npm run web         # in a second terminal
 ```
+
+Before starting, make a file called `.env.development.local` with:
 
 ```
 EXPO_PUBLIC_FIREBASE_API_KEY=demo
@@ -61,19 +49,18 @@ EXPO_PUBLIC_FIREBASE_APP_ID=demo
 EXPO_PUBLIC_USE_EMULATOR=1
 ```
 
-## Tests
+To run the tests:
 
 ```sh
-npm test            # expense, date and budget logic
-npm run test:rules  # security rules, on the Firestore emulator
-npm run typecheck
+npm test
+npm run test:rules   # stop the emulators first
 ```
 
-## Build the Android app
+## Building it for Android
 
-1. In the [Firebase console](https://console.firebase.google.com), create a project, turn on **Email/Password** sign-in, and create a **Firestore** database in production mode.
-2. Add an Android app with the package name `com.devvv27.expensetracker`, and save its `google-services.json` in the project root.
-3. Publish the rules: `npx firebase login`, then `npx firebase deploy --only firestore:rules --project YOUR_PROJECT_ID`.
-4. Install Android Studio with the Android SDK, then run `npx expo run:android --variant release`.
+1. Create a project in the [Firebase console](https://console.firebase.google.com). Turn on email/password login and create a Firestore database in production mode.
+2. Add an Android app called `com.devvv27.expensetracker` and put its `google-services.json` in this folder.
+3. Upload the rules with `npx firebase login`, then `npx firebase deploy --only firestore:rules --project YOUR_PROJECT_ID`.
+4. With Android Studio installed, run `npx expo run:android --variant release`.
 
-The APK is created in `android/app/build/outputs/apk/release/`.
+The APK ends up in `android/app/build/outputs/apk/release/`.
