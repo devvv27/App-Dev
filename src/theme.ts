@@ -22,7 +22,7 @@ export const categoryInfo: Record<Category, { label: string; icon: IconName }> =
   FOOD: { label: 'Food', icon: 'silverware-fork-knife' },
   TRANSPORT: { label: 'Transport', icon: 'bus' },
   SHOPPING: { label: 'Shopping', icon: 'shopping' },
-  BILLS: { label: 'Bills', icon: 'receipt' },
+  BILLS: { label: 'Bills', icon: 'file-document-outline' },
   HEALTH: { label: 'Health', icon: 'heart-pulse' },
   OTHER: { label: 'Other', icon: 'dots-horizontal' },
 };

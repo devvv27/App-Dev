@@ -24,6 +24,6 @@ export const db = initializeFirestore(app, {
 });
 
 if (__DEV__ && process.env.EXPO_PUBLIC_USE_EMULATOR === '1') {
-  connectAuthEmulator(auth, 'http://localhost:9099');
+  connectAuthEmulator(auth, 'http://localhost:9099', { disableWarnings: true });
   connectFirestoreEmulator(db, 'localhost', 8080);
 }
