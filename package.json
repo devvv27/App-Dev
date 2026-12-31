@@ -41,5 +41,8 @@
     "test:rules": "firebase emulators:exec --only firestore --project demo-rules-test \"node --test tests/rules.test.ts\"",
     "emulators": "firebase emulators:start --only auth,firestore --project demo-expense-tracker"
   },
-  "private": true
+  "private": true,
+  "overrides": {
+    "@grpc/grpc-js": "^1.14.7"
+  }
 }
